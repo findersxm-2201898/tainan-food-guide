@@ -58,7 +58,7 @@ if (configured) {
   } catch (e) { console.warn("線上資料載入失敗，暫時顯示內建資料", e); }
 }
 const categories = [
-  "🏨館內資訊",
+  "館內資訊",
   "全部",
   "早餐",
   "牛肉湯",
@@ -80,7 +80,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 categories.forEach(c=>{
   const b=document.createElement("button");
   b.dataset.category=c;
-  b.textContent=c==="館內資訊"?"🏨 館內資訊":c;
+  b.textContent=c;
   b.className=c==="全部"?"active":"";
   b.onclick=()=>{
     current=c;
@@ -164,3 +164,6 @@ function render(){
 }
 search.addEventListener("input",render);
 render();
+</script>
+</body>
+</html>
