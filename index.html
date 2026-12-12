@@ -57,7 +57,19 @@ if (configured) {
     if (!error && data && data.length) shops = data.map(s => ({...s, maps: s.maps_url, photos: s.photos_url || s.maps_url}));
   } catch (e) { console.warn("線上資料載入失敗，暫時顯示內建資料", e); }
 }
-const categories = ["全部","在地小吃","甜點冰品","飲品茶飲","正餐鍋物"];
+const categories = [
+  "全部",
+  "早餐",
+  "牛肉湯",
+  "好餓",
+  "好渴",
+  "伴手禮",
+  "文創百貨",
+  "生活百貨＆超市",
+  "美妝",
+  "洗衣店",
+  "微醺之夜"
+];
 let current = "全部";
 const grid = document.getElementById("shops"), search = document.getElementById("search");
 const filters = document.getElementById("filters");
