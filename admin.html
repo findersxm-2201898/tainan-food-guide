@@ -34,7 +34,18 @@ button.secondary,.btn.secondary{background:#eee1c5;color:#654321}button.danger{b
 <h2 id="formTitle">新增店家</h2>
 <form id="shopForm">
 <input type="hidden" id="shopId">
-<div class="row"><div><label>店家名稱 *</label><input id="name" required maxlength="100"></div><div><label>分類 *</label><select id="category"><option>在地小吃</option><option>甜點冰品</option><option>飲品茶飲</option><option>正餐鍋物</option></select></div></div>
+<div class="row"><div><label>店家名稱 *</label><input id="name" required maxlength="100"></div><div><label>分類 *</label><select id="category">
+  <option>早餐</option>
+  <option>牛肉湯</option>
+  <option>好餓</option>
+  <option>好渴</option>
+  <option>伴手禮</option>
+  <option>文創百貨</option>
+  <option>生活百貨＆超市</option>
+  <option>美妝</option>
+  <option>洗衣店</option>
+  <option>微醺之夜</option>
+</select></div></div>
 <div class="row"><div><label>地址 *</label><input id="address" required></div><div><label>招牌／簡介</label><input id="description"></div></div>
 <div class="row"><div><label>Google Maps 導航網址</label><input id="mapsUrl" type="url" placeholder="https://maps.google.com/..."></div><div><label>Google Maps 店家照片頁網址</label><input id="photosUrl" type="url" placeholder="https://maps.google.com/..."></div></div>
 <label>上傳店家照片（可選）</label><input id="photoFile" type="file" accept="image/*"><div id="currentImage" class="muted"></div>
