@@ -76,12 +76,76 @@ const grid = document.getElementById("shops"), search = document.getElementById(
 const filters = document.getElementById("filters");
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 categories.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.className=c==="全部"?"active":"";b.onclick=()=>{current=c;[...filters.children].forEach(x=>x.classList.toggle("active",x.textContent===c));render();};filters.appendChild(b);});
-function render(){
- const q=search.value.trim().toLowerCase();
- const list=shops.filter(s=>(current==="全部"||s.category===current)&&[s.name,s.address,s.description,s.category].join(" ").toLowerCase().includes(q));
- grid.innerHTML=list.map(s=>`<article class="card"><div class="card-top"></div><div class="card-body">${s.image_url ? `<img src="${esc(s.image_url)}" alt="${esc(s.name)}" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">` : ""}<span class="tag">${esc(s.category)}</span><h3>${esc(s.name)}</h3><p class="desc">${esc(s.description)}</p><div class="address">${esc(s.address)}</div><div class="actions"><a class="map" href="${s.maps || s.maps_url}" target="_blank" rel="noopener">📍 Google Maps 導航</a><a class="photo" href="${s.photos || s.photos_url || s.maps || s.maps_url}" target="_blank" rel="noopener">📷 地圖照片與資訊</a></div></div></article>`).join("");
- document.getElementById("empty").style.display=list.length?"none":"block";
+
+function showHotelImage(src){
+  const old = document.getElementById("hotel-image-viewer");
+  if(old) old.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "hotel-image-viewer";
+  overlay.style.cssText = `
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.9);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    z-index:99999;
+    cursor:zoom-out;
+  `;
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.style.cssText = `
+    max-width:100%;
+    max-height:90vh;
+    object-fit:contain;
+    border-radius:10px;
+  `;
+
+  overlay.onclick = () => overlay.remove();
+  img.onclick = e => e.stopPropagation();
+
+  overlay.appendChild(img);
+  document.body.appendChild(overlay);
 }
-search.addEventListener("input",render);render();
-</script>
-</body></html>
+
+function render(){
+
+  if(current === "館內資訊"){
+    const hotelImages = [
+      "Code_Generated_Image.png",
+      "Gemini_Generated_Image_fvm2sjfvm2sjfvm2.jpeg",
+      "image (18).png",
+      "禁菸禁毒.png",
+      "隱私政策.png"
+    ];
+
+    grid.innerHTML = hotelImages.map(file => {
+      const src = encodeURI("assets/hotel-info/" + file);
+      return `
+        <article class="card">
+          <img
+            src="${src}"
+            alt="館內資訊"
+            onclick="showHotelImage('${src}')"
+            style="width:100%;height:auto;display:block;border-radius:12px;cursor:zoom-in"
+          >
+        </article>
+      `;
+    }).join("");
+
+    document.getElementById("empty").style.display = "none";
+    return;
+  }
+
+  const q=search.value.trim().toLowerCase();
+  const list=shops.filter(s=>(current==="全部"||s.category===current)&&[s.name,s.address,s.description,s.category].join(" ").toLowerCase().includes(q));
+
+  grid.innerHTML=list.map(s=>`<article class="card"><div class="card-top"></div><div class="card-body">${s.image_url ? `<img src="${esc(s.image_url)}" alt="${esc(s.name)}" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">` : ""}<span class="tag">${esc(s.category)}</span><h3>${esc(s.name)}</h3><p class="desc">${esc(s.description)}</p><div class="address">${esc(s.address)}</div><div class="actions"><a class="map" href="${s.maps || s.maps_url}" target="_blank" rel="noopener">📍 Google Maps 導航</a><a class="photo" href="${s.photos || s.photos_url || s.maps || s.maps_url}" target="_blank" rel="noopener">📷 地圖照片與資訊</a></div></div></article>`).join("");
+
+  document.getElementById("empty").style.display=list.length?"none":"block";
+}
+search.addEventListener("input",render);
+render();
