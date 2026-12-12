@@ -73,9 +73,24 @@ const categories = [
 ];
 let current = "全部";
 const grid = document.getElementById("shops"), search = document.getElementById("search");
+  console.log("目前店家資料筆數：", shops.length);
+console.log("目前店家資料：", shops);
 const filters = document.getElementById("filters");
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-categories.forEach(c=>{const b=document.createElement("button");b.textContent=c;b.className=c==="全部"?"active":"";b.onclick=()=>{current=c;[...filters.children].forEach(x=>x.classList.toggle("active",x.textContent===c));render();};filters.appendChild(b);});
+categories.forEach(c=>{
+  const b=document.createElement("button");
+  b.dataset.category=c;
+  b.textContent=c==="館內資訊"?"🏨 館內資訊":c;
+  b.className=c==="全部"?"active":"";
+  b.onclick=()=>{
+    current=c;
+    [...filters.children].forEach(x=>{
+      x.classList.toggle("active",x.dataset.category===c);
+    });
+    render();
+  };
+  filters.appendChild(b);
+});
 
 function showHotelImage(src){
   const old = document.getElementById("hotel-image-viewer");
