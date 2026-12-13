@@ -62,7 +62,7 @@ const categories = [
   "全部",
   "早餐",
   "牛肉湯",
-  "好餓",
+  "吃吃的愛",
   "冰冰涼涼",
   "伴手禮",
   "文創百貨",
@@ -127,7 +127,7 @@ function showHotelImage(src){
 }
 
 function render(){
-  if(current === "好餓"){
+  if(current === "吃吃的愛"){
     const nightMarket = `
       <article class="card">
         <img
@@ -138,7 +138,7 @@ function render(){
       </article>
     `;
     const q=search.value.trim().toLowerCase();
-    const list=shops.filter(s=>s.category==="好餓"&&[s.name,s.address,s.description,s.category].join(" ").toLowerCase().includes(q));
+    const list=shops.filter(s=>s.category==="吃吃的愛"&&[s.name,s.address,s.description,s.category].join(" ").toLowerCase().includes(q));
     grid.innerHTML=nightMarket+list.map(s=>`<article class="card"><div class="card-top"></div><div class="card-body">${s.image_url ? `<img src="${esc(s.image_url)}" alt="${esc(s.name)}" style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">` : ""}<span class="tag">${esc(s.category)}</span><h3>${esc(s.name)}</h3><p class="desc">${esc(s.description)}</p><div class="address">${esc(s.address)}</div><div class="actions"><a class="map" href="${s.maps || s.maps_url}" target="_blank" rel="noopener">📍 Google Maps 導航</a><a class="photo" href="${s.photos || s.photos_url || s.maps || s.maps_url}" target="_blank" rel="noopener">📷 地圖照片與資訊</a></div></div></article>`).join("");
     document.getElementById("empty").style.display="none";
     return;
