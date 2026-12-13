@@ -153,18 +153,23 @@ function render(){
 ];
 
     grid.innerHTML = hotelImages.map(file => {
-      const src = encodeURI("assets/hotel-info/" + file);
-      return `
-        <article class="card">
-          <img
-            src="${src}"
-            alt="館內資訊"
-            onclick="showHotelImage('${src}')"
-            style="width:100%;height:auto;display:block;border-radius:12px;cursor:zoom-in"
-          >
-        </article>
-      `;
-    }).join("");
+  const src = encodeURI("assets/hotel-info/" + file);
+  return `
+    <article class="card">
+      <img
+        src="${src}"
+        alt="館內資訊"
+        style="width:100%;height:auto;display:block;border-radius:12px;cursor:zoom-in"
+      >
+    </article>
+  `;
+}).join("");
+
+grid.querySelectorAll(".card img").forEach(img => {
+  img.addEventListener("click", () => {
+    showHotelImage(img.src);
+  });
+});
 
     document.getElementById("empty").style.display = "none";
     return;
