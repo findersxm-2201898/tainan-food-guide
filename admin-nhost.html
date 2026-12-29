@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跟著小鹿吃台南｜管理後台</title>
+<style>
+:root{--ink:#51351e;--brown:#86552d;--gold:#d99a43;--cream:#fff8e9;--paper:#fffdf7;--green:#58724a;--line:#eadcc7;--muted:#8b7966}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif}
+header{padding:26px 16px;text-align:center;background:linear-gradient(135deg,#fff4d9,#f5e5c8);border-bottom:1px solid var(--line)}
+header h1{margin:0 0 7px;font-size:25px}header p{margin:0;color:var(--muted)}
+main{max-width:1160px;margin:24px auto;padding:0 16px 48px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 5px 18px #69451a0b}
+h2{font-size:19px;margin:0 0 16px}label{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #d9c8b0;border-radius:10px;padding:11px 12px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}
+.actions,.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:15px}
+button{border:0;border-radius:10px;padding:11px 17px;background:var(--brown);color:white;font:inherit;font-weight:700;cursor:pointer}
+button.secondary{background:#eee3d2;color:var(--ink)}button.danger{background:#a94736}button:disabled{opacity:.55;cursor:wait}
+.note{color:var(--muted);font-size:13px;line-height:1.6}.status{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f5eddf;font-size:14px;white-space:pre-wrap}
+.status.error{background:#fce9e5;color:#8a2f24}.hidden{display:none!important}
+.toolbar input{max-width:320px}.toolbar select{max-width:220px}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:700px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--brown);background:#fff8ed}
+.sub{display:block;color:var(--muted);font-size:12px;margin-top:4px}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#e9efdf;color:#46613b;font-size:12px}
+.pill.off{background:#f2e8df;color:#8a6b53}.smallbtn{padding:7px 10px;font-size:12px;margin:2px}.login{max-width:430px;margin:30px auto}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:21px}}
+</style>
+</head>
+<body>
+<header><h1>🦌 跟著小鹿吃台南｜管理後台</h1><p>路境行旅台南西門館 · 小鹿森林美食散步指南</p></header>
+<main>
+<section id="loginPanel" class="panel login">
+<h2>管理員登入</h2>
+<form id="loginForm">
+<label for="email">電子郵件</label><input id="email" type="email" autocomplete="username" required>
+<div style="height:12px"></div><label for="password">密碼</label><input id="password" type="password" autocomplete="current-password" required>
+<div class="actions"><button id="loginBtn" type="submit">登入管理後台</button></div>
+<div id="loginStatus" class="status hidden" role="status"></div>
+</form>
+<p class="note">請使用已允許 manager 角色的管理帳號。此頁不會使用或儲存 Nhost Admin Secret。</p>
+</section>
+<div id="appPanel" class="hidden">
+<section class="panel">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+<div><h2 style="margin:0 0 4px">店家資料管理</h2><div id="welcome" class="note"></div></div><button id="logoutBtn" class="secondary" type="button">登出</button>
+</div><div id="appStatus" class="status hidden" role="status"></div>
+</section>
+<section class="panel">
+<h2 id="formTitle">新增店家</h2>
+<form id="shopForm"><input id="shopId" type="hidden">
+<div class="grid">
+<div><label for="name">店家名稱 *</label><input id="name" required maxlength="180"></div>
+<div><label for="category">分類 *</label><select id="category" required>
+<option value="">請選擇分類</option>
+<option>早餐</option><option>牛肉湯</option><option>吃吃的愛</option><option>冰冰涼涼</option><option>伴手禮</option><option>文創百貨</option><option>周邊景點</option><option>生活百貨＆超市</option><option>美妝</option><option>洗衣店</option><option>館內資訊</option><option>在地小吃</option><option>甜點冰品</option><option>飲品茶飲</option><option>正餐鍋物</option>
+</select></div>
+<div class="full"><label for="address">地址</label><input id="address" maxlength="500"></div>
+<div class="full"><label for="description">介紹</label><textarea id="description"></textarea></div>
+<div class="full"><label for="maps_url">Google Maps 店家連結</label><input id="maps_url" type="url" placeholder="https://..."></div>
+<div class="full"><label for="photos_url">地圖照片與資訊連結</label><input id="photos_url" type="url" placeholder="可留空，前台可使用地圖連結"></div>
+<div><label for="image_url">圖片網址（選填）</label><input id="image_url" type="url" placeholder="不需要圖片可留空"></div>
+<div><label for="sort_order">排序數字</label><input id="sort_order" type="number" step="1" value="0"></div>
+</div>
+<div style="margin-top:15px"><label style="display:flex;align-items:center;gap:9px"><input id="is_published" type="checkbox" checked style="width:auto"> 公開顯示於旅客網站</label></div>
+<div class="actions"><button id="saveBtn" type="submit">儲存店家</button><button id="clearBtn" class="secondary" type="button">清空表單</button></div>
+<p class="note">此管理頁保留圖片網址欄位，不使用舊 Supabase Storage 上傳。旅客網站原有館內資訊大圖不會由此頁修改。</p>
+</form>
+</section>
+<section class="panel">
+<h2>已建立的店家</h2>
+<div class="toolbar"><input id="searchInput" type="search" placeholder="搜尋店家名稱或地址"><select id="filterCategory"><option value="">全部分類</option></select><select id="filterPublished"><option value="">全部狀態</option><option value="true">已公開</option><option value="false">未公開</option></select><button id="refreshBtn" class="secondary" type="button">重新整理</button></div>
+<div id="count" class="note" style="margin:10px 0">尚未載入</div>
+<div class="tablewrap"><table><thead><tr><th>店家</th><th>分類</th><th>排序</th><th>公開狀態</th><th>管理</th></tr></thead><tbody id="shopsBody"><tr><td colspan="5">登入後載入資料</td></tr></tbody></table></div>
+</section>
+</div>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@nhost/nhost-js@4.10.0";
+const nhost=createClient({subdomain:"gxjuutzwmislmweqmdac",region:"ap-southeast-1"});
+const $=id=>document.getElementById(id);let shops=[];
+const gqlOptions={headers:{"x-hasura-role":"manager"}};
+function status(id,msg,error=false){const e=$(id);e.textContent=msg;e.classList.remove("hidden","error");if(error)e.classList.add("error")}
+function hide(id){$(id).classList.add("hidden")}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function gql(query,variables={}){const r=await nhost.graphql.request({query,variables},gqlOptions);if(r.body?.errors?.length)throw Error(r.body.errors.map(x=>x.message).join("\\n"));return r.body?.data}
+function loggedIn(email){$("loginPanel").classList.add("hidden");$("appPanel").classList.remove("hidden");$("welcome").textContent="已登入："+email}
+function loggedOut(){$("appPanel").classList.add("hidden");$("loginPanel").classList.remove("hidden")}
+async function loadShops(){hide("appStatus");$("shopsBody").innerHTML='<tr><td colspan="5">資料載入中…</td></tr>';try{
+const d=await gql(`query GetShops { shops(order_by:[{sort_order:asc},{name:asc}]) { id name category address description maps_url photos_url image_url sort_order is_published } }`);
+shops=d?.shops||[];render();status("appStatus",`資料已更新，共 ${shops.length} 筆。`);
+}catch(e){$("shopsBody").innerHTML='<tr><td colspan="5">讀取失敗</td></tr>';status("appStatus","讀取店家資料失敗："+e.message,true)}}
+function render(){const q=$("searchInput").value.trim().toLowerCase(),cat=$("filterCategory").value,pub=$("filterPublished").value;
+const rows=shops.filter(s=>(!q||[s.name,s.address,s.description].some(v=>String(v||"").toLowerCase().includes(q)))&&(!cat||s.category===cat)&&(pub===""||String(!!s.is_published)===pub));
+$("count").textContent=`顯示 ${rows.length} 筆／總共 ${shops.length} 筆`;
+$("shopsBody").innerHTML=rows.length?rows.map(s=>`<tr><td><strong>${esc(s.name)}</strong><span class="sub">${esc(s.address||"未填地址")}</span></td><td>${esc(s.category)}</td><td>${esc(s.sort_order??0)}</td><td><span class="pill ${s.is_published?"":"off"}">${s.is_published?"公開":"未公開"}</span></td><td><button class="smallbtn secondary" data-edit="${esc(s.id)}" type="button">編輯</button><button class="smallbtn danger" data-delete="${esc(s.id)}" type="button">刪除</button></td></tr>`).join(""):'<tr><td colspan="5">沒有符合條件的店家。</td></tr>'}
+function clearForm(){$("shopForm").reset();$("shopId").value="";$("sort_order").value="0";$("is_published").checked=true;$("formTitle").textContent="新增店家";$("saveBtn").textContent="儲存店家"}
+function editShop(id){const s=shops.find(x=>x.id===id);if(!s)return;$("shopId").value=s.id;
+for(const k of ["name","category","address","description","maps_url","photos_url","image_url","sort_order"])$(k).value=s[k]??"";
+$("is_published").checked=!!s.is_published;$("formTitle").textContent="編輯店家："+s.name;$("saveBtn").textContent="更新店家";window.scrollTo({top:$("shopForm").getBoundingClientRect().top+scrollY-20,behavior:"smooth"})}
+async function deleteShop(id){const s=shops.find(x=>x.id===id);if(!s||!confirm(`確定刪除「${s.name}」？此動作無法復原。`))return;try{await gql(`mutation DeleteShop($id:uuid!){delete_shops_by_pk(id:$id){id}}`,{id});if($("shopId").value===id)clearForm();await loadShops()}catch(e){status("appStatus","刪除失敗："+e.message,true)}}
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("loginStatus");$("loginBtn").disabled=true;try{
+const email=$("email").value.trim(),password=$("password").value;const sign=await nhost.auth.signInEmailPassword({email,password});
+if(sign.error)throw sign.error;
+await gql("query VerifyManager { shops(limit:1){id} }");loggedIn(email);await loadShops();
+}catch(err){await nhost.auth.signOut().catch(()=>{});status("loginStatus","登入或 manager 權限驗證失敗："+(err.message||String(err))+"\n請確認此帳號已被允許使用 manager 角色。",true)}finally{$("loginBtn").disabled=false}});
+$("logoutBtn").addEventListener("click",async()=>{await nhost.auth.signOut();clearForm();loggedOut()});
+$("shopForm").addEventListener("submit",async e=>{e.preventDefault();$("saveBtn").disabled=true;hide("appStatus");
+const record={name:$("name").value.trim(),category:$("category").value,address:$("address").value.trim()||null,description:$("description").value.trim()||null,maps_url:$("maps_url").value.trim()||null,photos_url:$("photos_url").value.trim()||null,image_url:$("image_url").value.trim()||null,sort_order:Number.parseInt($("sort_order").value||"0",10),is_published:$("is_published").checked};
+try{const id=$("shopId").value;if(id){await gql(`mutation UpdateShop($id:uuid!,$changes:shops_set_input!){update_shops_by_pk(pk_columns:{id:$id},_set:$changes){id}}`,{id,changes:record});status("appStatus","店家資料已更新。")}
+else{await gql(`mutation InsertShop($shop:shops_insert_input!){insert_shops_one(object:$shop){id}}`,{shop:record});status("appStatus","已新增店家。")}
+clearForm();await loadShops()}catch(err){status("appStatus","儲存失敗："+err.message,true)}finally{$("saveBtn").disabled=false}});
+$("clearBtn").addEventListener("click",clearForm);$("refreshBtn").addEventListener("click",loadShops);
+["searchInput","filterCategory","filterPublished"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",render));
+$("shopsBody").addEventListener("click",e=>{const a=e.target.closest("[data-edit]"),b=e.target.closest("[data-delete]");if(a)editShop(a.dataset.edit);if(b)deleteShop(b.dataset.delete)});
+[...$("category").options].filter(o=>o.value).forEach(o=>$("filterCategory").add(new Option(o.value,o.value)));
+</script>
+</body>
+</html>
