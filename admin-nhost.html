@@ -52,7 +52,7 @@ th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);verti
 <div><label for="name">店家名稱 *</label><input id="name" required maxlength="180"></div>
 <div><label for="category">分類 *</label><select id="category" required>
 <option value="">請選擇分類</option>
-<option>早餐</option><option>牛肉湯</option><option>吃吃的愛</option><option>冰冰涼涼</option><option>伴手禮</option><option>文創百貨</option><option>周邊景點</option><option>生活百貨＆超市</option><option>美妝</option><option>洗衣店</option><option>館內資訊</option><option>在地小吃</option><option>甜點冰品</option><option>飲品茶飲</option><option>正餐鍋物</option>
+<option>早餐</option><option>牛肉湯</option><option>吃吃的愛</option><option>冰冰涼涼</option><option>伴手禮</option><option>文創百貨</option><option>周邊景點</option><option>生活百貨＆超市</option><option>美妝</option><option>洗衣店</option><option>館內資訊</option>
 </select></div>
 <div class="full"><label for="address">地址</label><input id="address" maxlength="500"></div>
 <div class="full"><label for="description">介紹</label><textarea id="description"></textarea></div>
@@ -93,9 +93,22 @@ function render(){const q=$("searchInput").value.trim().toLowerCase(),cat=$("fil
 const rows=shops.filter(s=>(!q||[s.name,s.address,s.description].some(v=>String(v||"").toLowerCase().includes(q)))&&(!cat||s.category===cat)&&(pub===""||String(!!s.is_published)===pub));
 $("count").textContent=`顯示 ${rows.length} 筆／總共 ${shops.length} 筆`;
 $("shopsBody").innerHTML=rows.length?rows.map(s=>`<tr><td><strong>${esc(s.name)}</strong><span class="sub">${esc(s.address||"未填地址")}</span></td><td>${esc(s.category)}</td><td>${esc(s.sort_order??0)}</td><td><span class="pill ${s.is_published?"":"off"}">${s.is_published?"公開":"未公開"}</span></td><td><button class="smallbtn secondary" data-edit="${esc(s.id)}" type="button">編輯</button><button class="smallbtn danger" data-delete="${esc(s.id)}" type="button">刪除</button></td></tr>`).join(""):'<tr><td colspan="5">沒有符合條件的店家。</td></tr>'}
-function clearForm(){$("shopForm").reset();$("shopId").value="";$("sort_order").value="0";$("is_published").checked=true;$("formTitle").textContent="新增店家";$("saveBtn").textContent="儲存店家"}
+// 舊分類只在編輯原本使用該分類的店家時暫時顯示。
+const legacyCategories=["在地小吃","甜點冰品","飲品茶飲","正餐鍋物"];
+function setEditCategory(value){
+const select=$("category");
+select.querySelectorAll("[data-legacy-category]").forEach(o=>o.remove());
+if(value&&!Array.from(select.options).some(o=>o.value===value)){
+const option=new Option(value+"（原分類）",value);
+option.dataset.legacyCategory="true";
+select.add(option);
+}
+select.value=value??"";
+}
+function clearForm(){setEditCategory("");$("shopForm").reset();$("shopId").value="";$("sort_order").value="0";$("is_published").checked=true;$("formTitle").textContent="新增店家";$("saveBtn").textContent="儲存店家"}
 function editShop(id){const s=shops.find(x=>x.id===id);if(!s)return;$("shopId").value=s.id;
-for(const k of ["name","category","address","description","maps_url","photos_url","image_url","sort_order"])$(k).value=s[k]??"";
+setEditCategory(s.category);
+for(const k of ["name","address","description","maps_url","photos_url","image_url","sort_order"])$(k).value=s[k]??"";
 $("is_published").checked=!!s.is_published;$("formTitle").textContent="編輯店家："+s.name;$("saveBtn").textContent="更新店家";window.scrollTo({top:$("shopForm").getBoundingClientRect().top+scrollY-20,behavior:"smooth"})}
 async function deleteShop(id){const s=shops.find(x=>x.id===id);if(!s||!confirm(`確定刪除「${s.name}」？此動作無法復原。`))return;try{await gql(`mutation DeleteShop($id:uuid!){delete_shops_by_pk(id:$id){id}}`,{id});if($("shopId").value===id)clearForm();await loadShops()}catch(e){status("appStatus","刪除失敗："+e.message,true)}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("loginStatus");$("loginBtn").disabled=true;try{
@@ -112,7 +125,8 @@ clearForm();await loadShops()}catch(err){status("appStatus","儲存失敗："+er
 $("clearBtn").addEventListener("click",clearForm);$("refreshBtn").addEventListener("click",loadShops);
 ["searchInput","filterCategory","filterPublished"].forEach(id=>$(id).addEventListener(id==="searchInput"?"input":"change",render));
 $("shopsBody").addEventListener("click",e=>{const a=e.target.closest("[data-edit]"),b=e.target.closest("[data-delete]");if(a)editShop(a.dataset.edit);if(b)deleteShop(b.dataset.delete)});
-[...$("category").options].filter(o=>o.value).forEach(o=>$("filterCategory").add(new Option(o.value,o.value)));
+// 查詢篩選仍保留舊分類，方便管理既有店家。
+[...Array.from($("category").options).map(o=>o.value).filter(Boolean),...legacyCategories].forEach(value=>$("filterCategory").add(new Option(value,value)));
 </script>
 </body>
 </html>
